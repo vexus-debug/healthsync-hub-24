@@ -1,12 +1,10 @@
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { FieldInput, TemplateInput } from "@/components/dashboard/ResultEntryFieldInput";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -15,7 +13,7 @@ import {
 import { ArrowLeft, Save, CheckCircle2, FileText, AlertTriangle, Loader2, Printer, ShieldCheck, Trash2, Unlock, Lock, MessageSquare } from "lucide-react";
 import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useEffect, useRef, useState } from "react";
-import { LAB_SECTIONS, LabField, TestStatus } from "@/lib/labCatalog";
+import { LAB_SECTIONS, TestStatus } from "@/lib/labCatalog";
 import { isOutOfRange } from "@/lib/labValidation";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { ReportPreview } from "@/components/dashboard/ReportPreview";
@@ -24,7 +22,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchTestForm, updateTestFormResults, DbTestForm } from "@/lib/supabaseQueries";
 import { toast } from "sonner";
 import { fetchLabTests, LabTest, testValueKey } from "@/lib/labTests";
-import { templateFor, fieldKey, TemplateField } from "@/lib/testTemplates";
+import { templateFor, fieldKey } from "@/lib/testTemplates";
 import { SpecimenPanel } from "@/components/specimen/SpecimenPanel";
 import { AntibiogramPanel } from "@/components/bench/AntibiogramPanel";
 import { RemarksPanel } from "@/components/bench/RemarksPanel";
@@ -572,88 +570,5 @@ const Info = ({ label, value, mono }: { label: string; value: string; mono?: boo
     <p className={`text-sm font-medium text-foreground ${mono ? "font-mono text-primary" : ""}`}>{value}</p>
   </div>
 );
-
-const FieldInput = ({ field, value, onChange }: { field: LabField; value: string; onChange: (v: string) => void }) => {
-  return <FieldInputBody field={field} value={value} onChange={onChange} />;
-};
-
-const TemplateInput = ({
-  field, value, onChange, disabled,
-}: { field: TemplateField; value: string; onChange: (v: string) => void; disabled?: boolean }) => (
-  <div className={`space-y-1 ${field.type === "textarea" ? "sm:col-span-2" : ""}`}>
-    <div className="flex items-baseline justify-between gap-2">
-      <Label className="text-xs font-medium text-foreground/80">
-        {field.label}{field.unit ? ` (${field.unit})` : ""}
-      </Label>
-      {field.range && <span className="text-[10px] text-muted-foreground">Ref: {field.range}</span>}
-    </div>
-    {field.type === "textarea" ? (
-      <Textarea value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} className="min-h-[60px] text-sm" />
-    ) : field.type === "select" ? (
-      <Select value={value} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
-        <SelectContent>
-          {(field.options ?? []).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-        </SelectContent>
-      </Select>
-    ) : (
-      <Input
-        type={field.type === "number" ? "number" : "text"}
-        step="any"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-        className="h-9 text-sm"
-      />
-    )}
-  </div>
-);
-
-const FieldInputBody = ({ field, value, onChange }: { field: LabField; value: string; onChange: (v: string) => void }) => {
-  const oor = isOutOfRange(field, value);
-  return (
-    <div className="space-y-1">
-      <div className="flex items-baseline justify-between gap-2">
-        <Label className="text-xs font-medium text-foreground/80">{field.label}</Label>
-        {field.range && <span className="text-[10px] text-muted-foreground">Ref: {field.range}</span>}
-      </div>
-      <div className="relative">
-        {field.type === "textarea" ? (
-          <Textarea value={value} onChange={(e) => onChange(e.target.value)}
-            placeholder={field.placeholder ?? "Enter observation…"}
-            className="min-h-[60px] text-sm" />
-        ) : field.type === "select" ? (
-          <Select value={value} onValueChange={onChange}>
-            <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
-            <SelectContent>
-              {field.options!.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        ) : (
-          <div className="relative">
-            <Input
-              type={field.type === "number" ? "number" : "text"}
-              step="any"
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={field.placeholder ?? "—"}
-              className={`h-9 text-sm ${field.unit ? "pr-14" : ""} ${oor ? "border-amber-500 bg-amber-50 text-amber-900" : ""}`}
-            />
-            {field.unit && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground font-medium">
-                {field.unit}
-              </span>
-            )}
-          </div>
-        )}
-        {oor && (
-          <p className="text-[10px] text-amber-700 font-medium mt-0.5 flex items-center gap-1">
-            <AlertTriangle className="h-3 w-3" /> Outside reference range
-          </p>
-        )}
-      </div>
-    </div>
-  );
-};
 
 export default ResultEntry;
